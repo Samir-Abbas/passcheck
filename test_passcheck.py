@@ -41,5 +41,28 @@ class TestAnalysis(unittest.TestCase):
         self.assertEqual(passcheck.main(), 1)
 
 
+class TestPatterns(unittest.TestCase):
+    def test_common_variation(self):
+        self.assertTrue(passcheck.detect_patterns('P@ssw0rd123!')['Common password or variation'])
+
+    def test_sequence(self):
+        self.assertTrue(passcheck.detect_patterns('X987z')['Sequential characters'])
+
+    def test_repeat(self):
+        self.assertTrue(passcheck.detect_patterns('aaa')['Repeated characters'])
+
+    def test_blocks(self):
+        self.assertTrue(passcheck.detect_patterns('xyxy')['Repeating blocks'])
+
+    def test_keyboard(self):
+        self.assertTrue(passcheck.detect_patterns('QWER!')['Keyboard pattern'])
+
+    def test_year(self):
+        self.assertTrue(passcheck.detect_patterns('Example2026!')['Year suffix'])
+
+    def test_no_patterns(self):
+        self.assertFalse(any(passcheck.detect_patterns('m7!Kz#2Vp').values()))
+
+
 if __name__ == '__main__':
     unittest.main()
