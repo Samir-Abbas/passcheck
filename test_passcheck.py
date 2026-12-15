@@ -88,5 +88,37 @@ class TestStrength(unittest.TestCase):
         self.assertEqual(passcheck.assess_strength('m7!Kz#2Vp9$Hf6&Rx4?N')['rating'], 'Very Strong')
 
 
+class TestRecommendations(unittest.TestCase):
+    def advice(self, sample):
+        return ' '.join(passcheck.recommend_security(
+            passcheck.analyse_password(sample), passcheck.detect_patterns(sample)))
+
+    def test_short(self):
+        self.assertIn('at least 15', self.advice('Ab1!'))
+
+    def test_common(self):
+        self.assertIn('Replace common passwords', self.advice('P@ssw0rd123!'))
+
+    def test_patterns(self):
+        advice = self.advice('qwerty2026!')
+        self.assertIn('keyboard patterns', advice)
+        self.assertIn('years and dates', advice)
+
+    def test_repetition(self):
+        self.assertIn('repeated characters', self.advice('aaaaaa'))
+        self.assertIn('same block', self.advice('xyxyxy'))
+
+    def test_general_advice(self):
+        advice = self.advice('m7!Kz#2Vp9$Hf6&Rx4?N')
+        self.assertIn('password manager', advice)
+        self.assertIn('multi-factor authentication', advice)
+        self.assertIn('does not guarantee security', advice)
+        self.assertNotIn('at least 15', advice)
+
+    def test_no_secret_in_advice(self):
+        sample = 'UniqueSampleSecret2026!'
+        self.assertNotIn(sample, self.advice(sample))
+
+
 if __name__ == '__main__':
     unittest.main()

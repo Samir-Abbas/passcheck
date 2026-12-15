@@ -5,7 +5,7 @@ import warnings
 import re
 import math
 
-VERSION = '0.3.0'
+VERSION = '0.4.0'
 
 
 def analyse_password(password: str) -> dict:
@@ -80,6 +80,31 @@ def assess_strength(password: str) -> dict:
             "rating": ("Very Weak", "Weak", "Moderate", "Strong", "Very Strong")[score]}
 
 
+def recommend_security(composition: dict, patterns: dict) -> list[str]:
+    """Generate advice from flags only, without accessing the password."""
+    advice = []
+    if composition['length'] < 15:
+        advice.append('Choose a longer password; aim for at least 15 characters.')
+    messages = {
+        'Common password or variation': 'Replace common passwords and predictable substitutions entirely.',
+        'Sequential characters': 'Avoid alphabetical and numerical sequences.',
+        'Repeated characters': 'Avoid repeated characters as a way to increase length.',
+        'Repeating blocks': 'Avoid repeating the same block of characters.',
+        'Keyboard pattern': 'Avoid predictable keyboard patterns.',
+        'Year suffix': 'Avoid predictable years and dates.',
+    }
+    for flag, message in messages.items():
+        if patterns.get(flag):
+            advice.append(message)
+    if not advice:
+        advice.append('No specific weaknesses detected by these checks; this does not guarantee security.')
+    advice.extend([
+        'Use a password manager to generate and store unique random passwords for each account.',
+        'Enable multi-factor authentication where available; prefer passkeys or security keys when supported.',
+    ])
+    return advice
+
+
 def main():
     parser = argparse.ArgumentParser(description='Offline password composition analyser')
     parser.add_argument('--version', action='version', version=VERSION)
@@ -99,6 +124,7 @@ def main():
     result = analyse_password(password)
     patterns = detect_patterns(password)
     strength = assess_strength(password)
+    advice = recommend_security(result, patterns)
     del password
     print('\nPASSWORD COMPOSITION')
     for key, value in result.items():
@@ -113,6 +139,9 @@ def main():
     print(f"Heuristic rating: {strength['rating']}")
     print('Random-pool entropy assumes uniform independent character selection.')
     print('Rating is educational, not proof of security or breach status.')
+    print('\nSECURITY RECOMMENDATIONS')
+    for item in advice:
+        print(f'- {item}')
     return 0
 
 

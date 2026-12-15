@@ -1,6 +1,6 @@
 # PassCheck
 
-Offline Python password composition analyser. Version 0.3.0.
+Offline Python password composition analyser. Version 0.4.0.
 
 ## Usage
 
@@ -22,3 +22,7 @@ Detects common password variations, sequences, repeated characters and blocks, k
 ## v0.3 strength assessment
 
 The random-pool estimate is length × log2(pool size), assuming independent uniform selection from observed printable ASCII character classes. Non-ASCII or control characters return no estimate. This is not measured entropy or a cracking-time prediction. The separate educational rating uses length thresholds (8, 12, 16, 20) and caps for detected patterns. It can miss predictable passwords and is not a security guarantee. Use unique randomly generated passwords and a password manager.
+
+## v0.4 security recommendations
+
+Advice is generated from composition and pattern flags only. Short samples receive a length recommendation (15 characters), and detected patterns receive targeted advice. All results include password manager and MFA guidance. The length target is general guidance, not a universal policy or guarantee. No password is stored or transmitted.
