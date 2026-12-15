@@ -64,5 +64,29 @@ class TestPatterns(unittest.TestCase):
         self.assertFalse(any(passcheck.detect_patterns('m7!Kz#2Vp').values()))
 
 
+class TestStrength(unittest.TestCase):
+    def test_empty_entropy(self):
+        self.assertEqual(passcheck.estimate_entropy(''), 0)
+
+    def test_ascii_entropy(self):
+        import math
+        self.assertAlmostEqual(passcheck.estimate_entropy('Ab1!'), 4 * math.log2(95))
+
+    def test_unicode_entropy_unavailable(self):
+        self.assertIsNone(passcheck.estimate_entropy('Éé٣'))
+
+    def test_common_password_cap(self):
+        self.assertEqual(passcheck.assess_strength('P@ssw0rd123!')['rating'], 'Very Weak')
+
+    def test_repeated_password_cap(self):
+        self.assertLessEqual(passcheck.assess_strength('a' * 40)['score'], 2)
+
+    def test_short_password(self):
+        self.assertEqual(passcheck.assess_strength('Ab1!')['rating'], 'Very Weak')
+
+    def test_long_sample(self):
+        self.assertEqual(passcheck.assess_strength('m7!Kz#2Vp9$Hf6&Rx4?N')['rating'], 'Very Strong')
+
+
 if __name__ == '__main__':
     unittest.main()

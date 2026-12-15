@@ -3,8 +3,9 @@ import argparse
 import getpass
 import warnings
 import re
+import math
 
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 
 
 def analyse_password(password: str) -> dict:
@@ -51,6 +52,34 @@ def detect_patterns(password: str) -> dict:
     }
 
 
+def estimate_entropy(password: str):
+    """Uniform random ASCII pool model; not actual password entropy."""
+    if any(ord(c) < 32 or ord(c) > 126 for c in password):
+        return None
+    pool = sum(size for chars, size in (
+        ("abcdefghijklmnopqrstuvwxyz", 26),
+        ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", 26),
+        ("0123456789", 10),
+        (" !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", 33),
+    ) if any(c in chars for c in password))
+    return len(password) * math.log2(pool) if pool else 0.0
+
+
+def assess_strength(password: str) -> dict:
+    """Educational length-based heuristic with conservative pattern caps."""
+    length = len(password)
+    patterns = detect_patterns(password)
+    score = sum(length >= threshold for threshold in (8, 12, 16, 20))
+    if patterns["Common password or variation"]:
+        score = 0
+    elif any(patterns.values()):
+        score = min(score, 2)
+        if length < 12:
+            score = min(score, 1)
+    return {"entropy_bits": estimate_entropy(password), "score": score,
+            "rating": ("Very Weak", "Weak", "Moderate", "Strong", "Very Strong")[score]}
+
+
 def main():
     parser = argparse.ArgumentParser(description='Offline password composition analyser')
     parser.add_argument('--version', action='version', version=VERSION)
@@ -69,6 +98,7 @@ def main():
         return 1
     result = analyse_password(password)
     patterns = detect_patterns(password)
+    strength = assess_strength(password)
     del password
     print('\nPASSWORD COMPOSITION')
     for key, value in result.items():
@@ -77,7 +107,12 @@ def main():
     for label, detected in patterns.items():
         print(f'{label}: {"Detected" if detected else "Not detected"}')
     print('\nPattern checks are heuristic, not a guarantee of security.')
-    print('\nComposition alone does not establish password strength.')
+    print('\nSTRENGTH ASSESSMENT')
+    bits = strength['entropy_bits']
+    print('Random-pool entropy: ' + (f'{bits:.1f} bits' if bits is not None else 'Unavailable for non-printable or non-ASCII input'))
+    print(f"Heuristic rating: {strength['rating']}")
+    print('Random-pool entropy assumes uniform independent character selection.')
+    print('Rating is educational, not proof of security or breach status.')
     return 0
 
 
