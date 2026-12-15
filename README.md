@@ -1,12 +1,14 @@
 # PassCheck
 
-Offline Python password composition analyser. Version 0.4.0.
+Offline Python password composition analyser. Version 1.0.0.
 
 ## Usage
 
 Requires Python 3.10+; no third-party dependencies.
 
 ```powershell
+py passcheck.py --help
+py passcheck.py --version
 py passcheck.py
 py -m unittest -v
 ```
@@ -26,3 +28,7 @@ The random-pool estimate is length × log2(pool size), assuming independent unif
 ## v0.4 security recommendations
 
 Advice is generated from composition and pattern flags only. Short samples receive a length recommendation (15 characters), and detected patterns receive targeted advice. All results include password manager and MFA guidance. The length target is general guidance, not a universal policy or guarantee. No password is stored or transmitted.
+
+## License
+
+MIT. See LICENSE.

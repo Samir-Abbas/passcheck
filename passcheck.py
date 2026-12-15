@@ -1,11 +1,11 @@
-"""Offline password composition analyser."""
+"""Offline password strength analyser."""
 import argparse
 import getpass
 import warnings
 import re
 import math
 
-VERSION = '0.4.0'
+VERSION = '1.0.0'
 
 
 def analyse_password(password: str) -> dict:
@@ -106,11 +106,12 @@ def recommend_security(composition: dict, patterns: dict) -> list[str]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Offline password composition analyser')
+    parser = argparse.ArgumentParser(description='Offline password strength analyser', epilog='Use fictional samples only. No breach lookup or security guarantee.')
     parser.add_argument('--version', action='version', version=VERSION)
     parser.parse_args()
     print(f'PASSCHECK v{VERSION}')
     print('Offline password analysis — input is hidden.')
+    print('Use fictional samples only.')
     try:
         with warnings.catch_warnings():
             warnings.simplefilter('error', getpass.GetPassWarning)
@@ -126,7 +127,8 @@ def main():
     strength = assess_strength(password)
     advice = recommend_security(result, patterns)
     del password
-    print('\nPASSWORD COMPOSITION')
+    print('\n' + '=' * 48)
+    print('PASSWORD COMPOSITION')
     for key, value in result.items():
         print(f'{key.capitalize():<15} {("Yes" if value else "No") if isinstance(value, bool) else value}')
     print('\nPATTERN ANALYSIS')
@@ -137,6 +139,7 @@ def main():
     bits = strength['entropy_bits']
     print('Random-pool entropy: ' + (f'{bits:.1f} bits' if bits is not None else 'Unavailable for non-printable or non-ASCII input'))
     print(f"Heuristic rating: {strength['rating']}")
+    print('Strength: [' + '#' * (strength['score'] + 1) + '-' * (4 - strength['score']) + ']')
     print('Random-pool entropy assumes uniform independent character selection.')
     print('Rating is educational, not proof of security or breach status.')
     print('\nSECURITY RECOMMENDATIONS')

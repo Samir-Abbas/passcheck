@@ -120,5 +120,17 @@ class TestRecommendations(unittest.TestCase):
         self.assertNotIn(sample, self.advice(sample))
 
 
+class TestCLI(unittest.TestCase):
+    def test_version(self):
+        import subprocess, sys
+        result = subprocess.run([sys.executable, 'passcheck.py', '--version'], capture_output=True, text=True, check=True)
+        self.assertEqual(result.stdout.strip(), '1.0.0')
+
+    def test_help(self):
+        import subprocess, sys
+        result = subprocess.run([sys.executable, 'passcheck.py', '--help'], capture_output=True, text=True, check=True)
+        self.assertIn('fictional samples', result.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
